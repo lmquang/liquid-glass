@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #edf2f6;
+  background: #101821;
+  --glass-tint: rgb(24 32 43 / 0.8);
+  --glass-solid: #18202b;
+  --glass-rim: rgb(215 229 240 / 0.45);
+  --glass-blur: 2px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 32px, 880px); margin: 48px auto; }
+h1 { margin: 8px 0 12px; font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; }
+h2 { font-size: 1rem; color: #edf2f6; }
+p { line-height: 1.6; }
+header > p, .notes { color: #acbecd; }
+.caption, output, .sample-detail { font-family: ui-monospace, monospace; font-size: 0.8rem; }
+.caption { margin: 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 16px; }
+.tint-control { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.tint-control input { min-height: 44px; width: 120px; accent-color: #98c9ed; }
+output { min-width: 4ch; font-variant-numeric: tabular-nums; }
+.controls button { min-height: 44px; padding: 8px 12px; border: 1px solid #526a7d; border-radius: 6px; color: inherit; background: #18202b; font: inherit; cursor: pointer; }
+:where(button, a, input):focus-visible { outline: 3px solid #98c9ed; outline-offset: 4px; }
+.calibration { position: relative; min-height: 340px; border: 1px solid #526a7d; border-radius: 12px; background-image: repeating-linear-gradient(90deg, transparent 0 15px, #4c88aa 15px 17px, transparent 17px 32px), repeating-linear-gradient(0deg, transparent 0 31px, #526a7d 31px 33px); }
+.calibration-text { position: absolute; inset: 24px; overflow: hidden; color: #98c9ed; font: 600 clamp(1.7rem, 5vw, 3rem)/2.5 ui-monospace, monospace; white-space: nowrap; pointer-events: none; }
+.samples { display: grid; justify-items: center; gap: 28px; padding: 40px 20px; }
+.sample { display: inline-flex; width: min(100%, 320px); min-width: 0; min-height: 52px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border: 0; border-radius: 9999px; color: inherit; background: transparent; font: inherit; font-weight: 600; text-decoration: none; }
+button.sample, a.sample { cursor: pointer; }
+.sample-detail { white-space: nowrap; font-weight: 400; }
+.notes { max-width: 72ch; margin-top: 28px; scroll-margin-top: 24px; }
+.notes:focus { outline: none; }
+@media (max-width: 440px) {
+  main { margin-block: 28px; }
+  .sample { padding-inline: 16px; gap: 12px; }
+}

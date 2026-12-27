@@ -161,7 +161,7 @@ function Inspector({ stage }: { stage: HTMLElement | null }) {
   </aside>
 }
 
-const defaults = { story: 'basics', model: 'snell', mode: 'auto', specular: 'on', above: 'off', tone: 'light', tint: '20', blur: '1', backdrop: 'grid' }
+const defaults = { story: 'basics', model: 'snell', bezel: '20', mode: 'auto', specular: 'on', above: 'off', tone: 'light', tint: '20', blur: '1', backdrop: 'grid' }
 
 function App() {
   // Controls live in the URL so a reload after editing src/ keeps the same view.
@@ -172,6 +172,7 @@ function App() {
   const story = stories.find(item => item.id === state.story) ?? stories[0]
   const options: LiquidGlassOptions = {
     model: state.model as GlassModel,
+    bezel: Number(state.bezel),
     mode: state.mode === 'fallback' ? 'fallback' : 'auto',
     specular: state.specular === 'on',
     specularAboveTint: state.above === 'on',
@@ -181,8 +182,8 @@ function App() {
       {values.map(value => <option key={value}>{value}</option>)}
     </select>
   </label>
-  const range = (label: string, key: 'tint' | 'blur', max: number, unit: string) => <label>{label}
-    <input type="range" min="0" max={max} value={state[key]} onChange={event => set(key, event.target.value)} />
+  const range = (label: string, key: 'tint' | 'blur' | 'bezel', max: number, unit: string, min = 0) => <label>{label}
+    <input type="range" min={min} max={max} value={state[key]} onChange={event => set(key, event.target.value)} />
     <output>{state[key]}{unit}</output>
   </label>
   const stageStyle = {
@@ -195,11 +196,13 @@ function App() {
       <h1>Liquid glass</h1>
       {stories.map(item => <button key={item.id} type="button" aria-current={item === story ? 'page' : undefined}
         onClick={() => set('story', item.id)}>{item.title}</button>)}
+      <a href="/ios.html">iPhone demo →</a>
       <p>Emulate reduced transparency and forced colors in DevTools → Rendering.</p>
     </nav>
     <main>
       <div className="controls">
         {select('Model', 'model', ['rim', 'snell', 'snell-strong'])}
+        {range('Bezel', 'bezel', 40, 'px', 4)}
         {select('Mode', 'mode', ['auto', 'fallback'])}
         {select('Specular', 'specular', ['on', 'off'])}
         {select('Above tint', 'above', ['on', 'off'])}

@@ -39,11 +39,12 @@ function normalizeRadii(width: number, height: number, radius: number | GlassRad
 }
 
 // One pixel per CSS px. Snell is a single-surface prototype; rim keeps its original approximation.
-export function createGlassTextures({ width, height, radius }: GlassGeometry, model: GlassModel = 'rim'): {
+// `bezel` is the width of the curved rim; the offset grows with it.
+export function createGlassTextures({ width, height, radius }: GlassGeometry, model: GlassModel = 'rim', bezel = 10): {
   displacement: Uint8ClampedArray; highlight: Uint8ClampedArray | null; scale: number
 } | null {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1
-    || width > 4096 || height > 4096 || width * height > GLASS_PIXEL_BUDGET) return null
+    || width > 4096 || height > 4096 || width * height > GLASS_PIXEL_BUDGET || !(bezel > 0)) return null
   const radii = normalizeRadii(width, height, radius)
   if (!radii) return null
   const corners = [
@@ -51,11 +52,12 @@ export function createGlassTextures({ width, height, radius }: GlassGeometry, mo
     { r: radii.bottomRight, sx: 1, sy: 1 }, { r: radii.bottomLeft, sx: -1, sy: 1 },
   ].filter(c => c.r > 0).map(c => ({ ...c, cx: c.sx < 0 ? c.r : width - c.r, cy: c.sy < 0 ? c.r : height - c.r }))
   const data = new Uint8ClampedArray(width * height * 4)
-  const band = Math.min(10, width / 2, height / 2)
+  const band = Math.min(bezel, width / 2, height / 2)
   const strong = model === 'snell-strong'
   const profile = model !== 'rim' ? createSnellProfile(band) : null
   const highlight = profile ? new Uint8ClampedArray(data.length) : null
-  const scale = profile ? 2 * Math.max(...profile.map(sample => sample.displacement)) : GLASS_SCALE
+  const scale = profile ? 2 * Math.max(...profile.map(sample => sample.displacement))
+    : GLASS_SCALE * band / Math.min(10, width / 2, height / 2)
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const px = x + 0.5 - width / 2

@@ -175,6 +175,21 @@ describe('Snell textures', () => {
       { width: 10, height: 10, radius: corners(0, Infinity, 0, 0) },
     ]) expect(createGlassTextures(geometry, 'snell')).toBeNull()
   })
+  it('widens the rim and bends proportionally further with a larger bezel', () => {
+    const geometry = { width: 100, height: 60, radius: 12 }
+    const base = createGlassTextures(geometry, 'snell')!
+    const wide = createGlassTextures(geometry, 'snell', 20)!
+    expect(createGlassTextures(geometry, 'snell', 10)).toEqual(base)
+    expect(wide.scale).toBeCloseTo(base.scale * 2, 12)
+    // 15px deep is flat glass with a 10px bezel and still curved with a 20px one.
+    const deep = (30 * 100 + 15) * 4
+    expect(base.displacement[deep]).toBe(128)
+    expect(wide.displacement[deep]).toBeGreaterThan(128)
+    // The bezel never exceeds half of the shorter side.
+    expect(createGlassTextures(geometry, 'snell', 999)).toEqual(createGlassTextures(geometry, 'snell', 30))
+    for (const bezel of [0, -1, NaN]) expect(createGlassTextures(geometry, 'snell', bezel)).toBeNull()
+    expect(createGlassTextures(geometry, 'rim', 20)!.scale).toBe(GLASS_SCALE * 2)
+  })
   it('adds a bounded white highlight facing upper-left, transparent inside and outside', () => {
     const { highlight } = createGlassTextures({ width: 100, height: 60, radius: 12 }, 'snell')!
     expect(highlight).toBeInstanceOf(Uint8ClampedArray)

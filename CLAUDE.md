@@ -11,10 +11,11 @@
 ## Ranh giới và hợp đồng cần giữ
 
 - Entry `src/index.ts` là React client entry; `/core` trỏ trực tiếp tới `src/core.ts`, còn `/styles.css` là export độc lập. Giữ core và CSS dùng được khi không cài React; React 19 là optional peer, chỉ bắt buộc khi dùng hook.
-- `useLiquidGlass` nối quan sát geometry → tạo texture thuần trong core → Canvas encoding → `glassImagePreload.ts` → kích hoạt SVG. Chỉ kích hoạt khi toàn bộ ảnh đã load; callback cũ phải bị vô hiệu hóa khi geometry/model đổi hoặc unmount.
-- SSR luôn trả CSS fallback; browser API chạy sau mount. Đổi tint/specular/composition không tạo lại texture: effect hiện chỉ phụ thuộc node, mode và model.
+- `useLiquidGlass` nối quan sát geometry → tạo texture thuần trong core → Canvas encoding → `glassImagePreload.ts` → kích hoạt SVG. Trên browser không lọc được backdrop thật (mọi browser iOS, Safari, Firefox), option `backdrop` làm hook vẽ bản sao ảnh nền trong SVG; `glassBackdrop.ts` căn bản sao theo ảnh gốc mỗi frame. Chỉ kích hoạt khi toàn bộ ảnh đã load; callback cũ phải bị vô hiệu hóa khi geometry/model đổi hoặc unmount.
+- SSR luôn trả CSS fallback; browser API chạy sau mount. Đổi tint/specular/composition không tạo lại texture: effect hiện chỉ phụ thuộc node, mode, model, bezel và việc có `backdrop` hay không.
 - Host semantic giữ ref, nội dung, sự kiện và focus ring; layer trang trí nằm bên trong host, không nhận pointer events. Chỉ layer bị clip, host phải trong suốt. CSS nằm trong `@layer components`; giữ giá trị token kế thừa thay vì gán default lên host.
-- Giữ fallback cho non-Chromium/iOS, giảm transparency, forced colors và lỗi Canvas/ảnh; CSS URL-filter support không chứng minh renderer đúng. Giới hạn geometry và browser gate nằm trong `src/core.ts`.
+- iOS chỉ hỗ trợ từ 27 trở lên; không chặn theo version (UA của Safari iOS 27 vẫn ghi `iPhone OS 18_7`).
+- Giữ CSS fallback cho non-Chromium/iOS khi không có `backdrop`, giảm transparency, forced colors và lỗi Canvas/ảnh; CSS URL-filter support không chứng minh renderer đúng. Giới hạn geometry và browser gate nằm trong `src/core.ts`.
 
 ## Test và kiểm tra consumer
 

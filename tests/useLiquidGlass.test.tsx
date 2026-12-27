@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { useLiquidGlass, type GlassModel, type LiquidGlassOptions } from '../src/index.js'
 
-function Sample({ model = 'rim', ...options }: LiquidGlassOptions = {}) {
-  const button = useLiquidGlass<HTMLButtonElement>({ model, ...options })
+function Sample(options: LiquidGlassOptions = {}) {
+  const button = useLiquidGlass<HTMLButtonElement>(options)
   const link = useLiquidGlass<HTMLAnchorElement>()
   return <>
     <button ref={button.ref} disabled aria-label="Refresh" className={button.className}>
@@ -35,6 +35,12 @@ describe('liquid glass React entry', () => {
       expect(html).not.toContain('data-filter-tint="true"')
       expect(html).not.toContain('--glass-refraction')
     }
+  })
+  it('renders no backdrop copy during SSR', () => {
+    const html = renderToStaticMarkup(<Sample backdrop={{} as HTMLImageElement} />)
+    expect(html.match(/data-refraction="fallback"/g)).toHaveLength(2)
+    expect(html).not.toContain('liquid-glass-copy')
+    expect(html).not.toContain('data-backdrop-copy')
   })
   it('uses separate filter IDs per instance', () => {
     const html = renderToStaticMarkup(<><Sample mode="fallback" /><Sample /></>)

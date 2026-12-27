@@ -197,6 +197,8 @@ function geometryHarness() {
   let mutate = () => {}
   let frame = () => {}
   let width = 100
+  let scale = 1
+  const resizeObserve = vi.fn()
   const resizeDisconnect = vi.fn()
   const mutationDisconnect = vi.fn()
   const mutationObserve = vi.fn()
@@ -205,7 +207,7 @@ function geometryHarness() {
   const style = { borderTopLeftRadius: '6px', borderTopRightRadius: '6px', borderBottomRightRadius: '6px', borderBottomLeftRadius: '6px' }
   vi.stubGlobal('ResizeObserver', class {
     constructor(callback: () => void) { resize = callback }
-    observe() {}
+    observe = resizeObserve
     disconnect = resizeDisconnect
   })
   vi.stubGlobal('MutationObserver', class {
@@ -216,10 +218,16 @@ function geometryHarness() {
   vi.stubGlobal('requestAnimationFrame', raf)
   vi.stubGlobal('cancelAnimationFrame', cancel)
   vi.stubGlobal('getComputedStyle', () => style)
-  const node = { getBoundingClientRect: () => ({ width, height: 40 }) } as HTMLElement
+  // offset* report layout size; the client rect also includes transforms.
+  const node = {
+    getBoundingClientRect: () => ({ width: width * scale, height: 40 * scale }),
+    get offsetWidth() { return Math.round(width) },
+    offsetHeight: 40,
+  } as HTMLElement
   const changed = vi.fn()
-  return { node, changed, style, raf, cancel, resizeDisconnect, mutationDisconnect, mutationObserve,
-    resize: () => resize(), mutate: () => mutate(), flush: () => frame(), setWidth: (value: number) => { width = value } }
+  return { node, changed, style, raf, cancel, resizeObserve, resizeDisconnect, mutationDisconnect, mutationObserve,
+    resize: () => resize(), mutate: () => mutate(), flush: () => frame(), setWidth: (value: number) => { width = value },
+    setScale: (value: number) => { scale = value } }
 }
 
 describe('geometry lifecycle', () => {
@@ -271,6 +279,25 @@ describe('geometry lifecycle', () => {
     h.mutate(); h.flush()
     expect(h.changed).toHaveBeenLastCalledWith({ width: 100, height: 40, radius: corners(4, 8, 0, 6) })
     expect(h.changed).toHaveBeenCalledTimes(3)
+    dispose()
+  })
+  it('sizes maps from the layout box, not the transformed one', () => {
+    const h = geometryHarness()
+    h.setScale(0.8)
+    const dispose = observeGlassGeometry(h.node, h.changed)
+    h.flush()
+    expect(h.changed).toHaveBeenLastCalledWith({ width: 100, height: 40, radius: corners(6, 6, 6, 6) })
+    // Untransformed fractional sizes still round up, so the map covers the whole box.
+    h.setScale(1)
+    h.setWidth(100.4)
+    h.resize(); h.flush()
+    expect(h.changed).toHaveBeenLastCalledWith({ width: 101, height: 40, radius: corners(6, 6, 6, 6) })
+    dispose()
+  })
+  it('observes the border box so padding-only changes refresh the map', () => {
+    const h = geometryHarness()
+    const dispose = observeGlassGeometry(h.node, h.changed)
+    expect(h.resizeObserve).toHaveBeenCalledWith(h.node, { box: 'border-box' })
     dispose()
   })
   it('retains resize updates when MutationObserver is unavailable', () => {

@@ -140,12 +140,17 @@ export function observeGlassGeometry(node: HTMLElement, onChange: (geometry: Gla
     frame = 0
     if (disposed) return
     const rect = node.getBoundingClientRect()
+    // The filter works in layout space. offset* ignore transforms but are whole pixels,
+    // so keep the fractional rect whenever it agrees with them.
+    const layoutSize = (visual: number, offset: number) => Math.abs(visual - offset) < 1 ? visual : offset
+    const width = layoutSize(rect.width, node.offsetWidth)
+    const height = layoutSize(rect.height, node.offsetHeight)
     const style = getComputedStyle(node)
     const values = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius]
-      .map(value => circularRadius(value, rect.width, rect.height))
+      .map(value => circularRadius(value, width, height))
     const radius = values.every(value => value !== null)
-      ? normalizeRadii(rect.width, rect.height, { topLeft: values[0]!, topRight: values[1]!, bottomRight: values[2]!, bottomLeft: values[3]! }) : null
-    const geometry = radius ? { width: Math.ceil(rect.width), height: Math.ceil(rect.height), radius } : null
+      ? normalizeRadii(width, height, { topLeft: values[0]!, topRight: values[1]!, bottomRight: values[2]!, bottomLeft: values[3]! }) : null
+    const geometry = radius ? { width: Math.ceil(width), height: Math.ceil(height), radius } : null
     const key = geometry ? `${geometry.width}:${geometry.height}:${Object.values(radius!).join(':')}` : 'unsupported'
     if (key !== previous) {
       previous = key
@@ -156,7 +161,7 @@ export function observeGlassGeometry(node: HTMLElement, onChange: (geometry: Gla
     if (!disposed && !frame) frame = requestAnimationFrame(measure)
   }
   const observer = new ResizeObserver(schedule)
-  observer.observe(node)
+  observer.observe(node, { box: 'border-box' })
   const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule)
   mutations?.observe(node, { attributes: true, attributeFilter: ['class', 'style'] })
   schedule()

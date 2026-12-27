@@ -24,6 +24,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
+    "dev": "vite playground",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -42,6 +43,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "typescript": "^5.8.3",
+    "vite": "^8.3.8",
     "vitest": "^4.1.11"
   }
 }

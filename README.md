@@ -115,7 +115,8 @@ Also exports `createGlassMap` (rim compatibility wrapper), `observeGlassGeometry
 - No backdrop-filter support means solid fallback. Reduced transparency/forced colors disable texture work.
 - Four circular corner radii with CSS overlap normalization. Use a large **pixel** radius for capsules; `50%` on a wide host is elliptical and falls back.
 - One map pixel per CSS pixel; at most 262,144 pixels per surface and 4,096 per dimension. Hidden, invalid or oversized surfaces fall back.
-- Resize and host `class`/`style` changes coalesce into one animation frame. Unchanged geometry does not rebuild textures. Ancestor-only styles, stylesheet/pseudo-class changes and radius animations do not trigger a refresh.
+- Size changes and host `class`/`style` changes coalesce into one animation frame. Unchanged geometry does not rebuild textures. Radius-only changes from ancestor styles, stylesheet/pseudo-class rules or animations do not trigger a refresh.
+- Maps follow the layout size, so a scale transition on the host or an ancestor does not leave a wrong-sized map.
 - No transformed hosts, arbitrary masks, nested glass or continuous animation. Use small controls/toolbars, not dense content panels. Ancestor opacity/filter/mask can change the backdrop root.
 - Optional Canvas/image failures retain CSS fallback. No global map cache, telemetry or account/data access.
 
@@ -129,6 +130,8 @@ bun run build
 npm pack --dry-run
 npm pack
 ```
+
+`bun run dev` serves `playground/`, which renders components from local `src` and shows each surface's state, host size, map size and textures. It is not published.
 
 `examples/basic` is a plain React/Vite consumer. After the release is available, install its dependencies and run `bun run dev` there. Before publishing, test a temporary copy against the packed tarball instead of aliasing package source.
 

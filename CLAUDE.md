@@ -4,7 +4,8 @@
 
 - Cài dependency ở root bằng `bun install --frozen-lockfile`; kiểm tra bằng `bun run typecheck`, `bun run test`, `bun run build`.
 - Test dùng Vitest: chạy một file bằng `bun run test tests/core.test.ts`; dùng `bun run test`, không dùng Bun test runner (`bun test`).
-- Root chưa có lint/formatter, CI hay pre-commit được cấu hình. Typecheck chỉ bao gồm `src` và `tests`, không kiểm tra example.
+- Root chưa có lint/formatter, CI hay pre-commit được cấu hình. Typecheck bao gồm `src`, `tests` và `playground`, không kiểm tra example.
+- `bun run dev` chạy `playground/` (Vite), import trực tiếp source trong `src`; dùng để kiểm tra render thật trong browser. Thêm story mới vào mảng `stories` trong `playground/main.tsx`.
 - Build phát JavaScript/declaration vào `dist`, rồi `scripts/copy-css.mjs` sao chép CSS. Sửa `src/styles.css`, không sửa bản trong `dist`. Import tương đối trong TypeScript dùng đuôi `.js` theo NodeNext.
 
 ## Ranh giới và hợp đồng cần giữ
@@ -19,6 +20,6 @@
 
 - Test hiện chạy Node với browser globals giả; hook chỉ được test qua `renderToStaticMarkup`. Test xanh không xác nhận SVG/backdrop-filter thực sự render đúng trong browser.
 - `tests/core.test.ts` khóa byte output của model `rim` bằng SHA-256; thay thuật toán có thể phá hợp đồng tương thích, không chỉ khác biệt thị giác.
-- `examples/basic` là consumer React/Vite riêng, không phải Bun workspace; dependency thư viện là phiên bản registry, không phải source local. Chạy `bun install`, `bun run dev` hoặc `bun run build` trong thư mục example; root không có dev server.
+- `examples/basic` là consumer React/Vite riêng, không phải Bun workspace; dependency thư viện là phiên bản registry, không phải source local. Chạy `bun install`, `bun run dev` hoặc `bun run build` trong thư mục example.
 - Khi kiểm tra bản chưa publish, dùng bản sao tạm của example cài tarball từ `npm pack`, thay vì alias vào source (xem README, mục Development and release).
 - `npm pack` chạy `prepack` → `bun run build` (cần Bun cả khi gọi npm). Package chỉ đưa `dist` vào danh sách `files`; kiểm tra bằng `npm pack --dry-run`. Quy trình publish thủ công và kiểm tra artifact nằm trong README.
